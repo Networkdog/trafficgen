@@ -1,0 +1,40 @@
+# =============================================================================
+# trafficgen.service - systemd 유닛 (백그라운드 상시 실행용)
+# -----------------------------------------------------------------------------
+# 설치:
+#   sudo cp trafficgen.sh   /opt/trafficgen/trafficgen.sh
+#   sudo cp trafficgen.conf /opt/trafficgen/trafficgen.conf
+#   sudo cp trafficgen.service /etc/systemd/system/trafficgen.service
+#   sudo chmod +x /opt/trafficgen/trafficgen.sh
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now trafficgen
+# 상태/로그:
+#   systemctl status trafficgen
+#   journalctl -u trafficgen -f
+# =============================================================================
+[Unit]
+Description=Azure VNet Flow Log demo traffic generator
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# 권한 최소화를 위해 전용/비특권 사용자 사용 권장.
+# ICMP(ping) 사용 시 일부 배포판에서는 root 또는 net_raw capability 가 필요할 수 있습니다.
+User=nobody
+Group=nogroup
+WorkingDirectory=/opt/trafficgen
+ExecStart=/opt/trafficgen/trafficgen.sh -c /opt/trafficgen/trafficgen.conf
+Restart=always
+RestartSec=5
+# ping 을 비특권 사용자로 쓰려면 아래 capability 를 부여:
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+# 보안 강화 옵션
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
